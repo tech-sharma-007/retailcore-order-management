@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.retailcore.common.ResourceNotFoundException;
 
+
 @Service
 @RequiredArgsConstructor
 public class FulfilmentService {
@@ -20,12 +21,25 @@ public class FulfilmentService {
     @Transactional
     public void start(Long orderId) {
 
-        if (!repository.existsById(orderId)) {
-            repository.save(
-                    new Fulfilment(
-                            orderId,
-                            FulfilmentStatus.PROCESSING));
+        if (repository.existsById(orderId)) {
+            return;
         }
+
+        CustomerOrder order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found: " + orderId));
+
+        FulfilmentChannel channel = order.getFulfilmentChannel();
+
+        if (channel == null) {
+            channel = FulfilmentChannel.HOME_DELIVERY;
+        }
+
+        repository.save(
+                new Fulfilment(
+                        orderId,
+                        FulfilmentStatus.PROCESSING,
+                        channel));
     }
 
     @Transactional

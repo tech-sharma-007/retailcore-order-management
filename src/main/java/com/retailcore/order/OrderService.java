@@ -18,7 +18,14 @@ public class OrderService {
 
     @Transactional
     public CustomerOrder create(CreateOrderRequest request) {
-        CustomerOrder order = repository.saveAndFlush(new CustomerOrder(request.sku(), request.quantity()));
+        CustomerOrder newOrder = new CustomerOrder(
+                request.sku(),
+                request.quantity());
+
+        newOrder.setFulfilmentChannel(
+                request.fulfilmentChannel());
+
+        CustomerOrder order = repository.saveAndFlush(newOrder);
         if (inventory.reserve(order.getId(), order.getSku(), order.getQuantity())) {
             order.setStatus(OrderStatus.CONFIRMED);
             fulfilment.start(order.getId());
