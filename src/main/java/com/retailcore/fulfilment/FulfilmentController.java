@@ -11,21 +11,21 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FulfilmentController {
 
-    private final FulfilmentRepository repository;
-    private final FulfilmentService service;
+    private final FulfilmentRepository fulfilmentRepository;
+    private final FulfilmentService fulfilmentService;
 
     @GetMapping
     public List<Fulfilment> all() {
-        return repository.findAll();
+        return fulfilmentRepository.findAll();
     }
 
     @PostMapping("/{orderId}/ship")
     public Fulfilment ship(@PathVariable Long orderId) {
-        return service.ship(orderId);
+        return fulfilmentService.ship(orderId);
     }
 
     @PostMapping("/{orderId}/deliver")
     public Fulfilment deliver(@PathVariable Long orderId) {
-        return service.deliver(orderId);
+        return fulfilmentService.deliver(orderId);
     }
 }

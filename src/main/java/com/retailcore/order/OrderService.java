@@ -12,9 +12,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class OrderService {
-    private final OrderRepository repository;
-    private final InventoryService inventory;
-    private final FulfilmentService fulfilment;
+    private final OrderRepository orderRepository;
+    private final InventoryService inventoryService;
+    private final FulfilmentService fulfilmentService;
 
     @Transactional
     public CustomerOrder create(CreateOrderRequest request) {
@@ -25,10 +25,10 @@ public class OrderService {
         newOrder.setFulfilmentChannel(
                 request.fulfilmentChannel());
 
-        CustomerOrder order = repository.saveAndFlush(newOrder);
-        if (inventory.reserve(order.getId(), order.getSku(), order.getQuantity())) {
+        CustomerOrder order = orderRepository.saveAndFlush(newOrder);
+        if (inventoryService.reserve(order.getId(), order.getSku(), order.getQuantity())) {
             order.setStatus(OrderStatus.CONFIRMED);
-            fulfilment.start(order.getId());
+            fulfilmentService.start(order.getId());
             order.setStatus(OrderStatus.PROCESSING);
         } else
             order.setStatus(OrderStatus.REJECTED);
@@ -37,18 +37,18 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public CustomerOrder get(Long id) {
-        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+        return orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
     }
 
     @Transactional(readOnly = true)
     public List<CustomerOrder> all() {
-        return repository.findAll();
+        return orderRepository.findAll();
     }
 
     @Transactional
     public CustomerOrder cancel(Long id) {
 
-        CustomerOrder order = repository.findByIdForUpdate(id)
+        CustomerOrder order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Order not found: " + id));
 
@@ -64,9 +64,9 @@ public class OrderService {
                     "Order cannot be cancelled in current state");
         }
 
-        inventory.release(id);
+        inventoryService.release(id);
 
-        fulfilment.cancel(id);
+        fulfilmentService.cancel(id);
 
         order.setStatus(OrderStatus.CANCELLED);
 

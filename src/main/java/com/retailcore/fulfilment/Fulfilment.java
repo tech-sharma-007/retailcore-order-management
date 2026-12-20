@@ -2,13 +2,15 @@ package com.retailcore.fulfilment;
 
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class Fulfilment {
 
     @Id
@@ -23,17 +25,6 @@ public class Fulfilment {
     private FulfilmentChannel channel;
 
     public Fulfilment(Long orderId, FulfilmentStatus status) {
-        this.orderId = orderId;
-        this.status = status;
-    }
-
-    public Fulfilment(
-            Long orderId,
-            FulfilmentStatus status,
-            FulfilmentChannel channel) {
-
-        this.orderId = orderId;
-        this.status = status;
-        this.channel = channel;
+        this(orderId, status, FulfilmentChannel.HOME_DELIVERY);
     }
 }

@@ -14,7 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InventoryController {
 
-    private final InventoryRepository repository;
+    private final InventoryRepository inventoryRepository;
     private final InventoryService inventoryService;
 
     @PostMapping
@@ -30,13 +30,13 @@ public class InventoryController {
                     "Stock cannot be negative");
         }
 
-        if (repository.existsById(input.getSku())) {
+        if (inventoryRepository.existsById(input.getSku())) {
             throw new IllegalStateException(
                     "Inventory already exists for SKU: "
                             + input.getSku());
         }
 
-        return repository.save(
+        return inventoryRepository.save(
                 new Inventory(
                         input.getSku(),
                         input.getAvailable()));
@@ -44,13 +44,13 @@ public class InventoryController {
 
     @GetMapping
     public List<Inventory> all() {
-        return repository.findAll();
+        return inventoryRepository.findAll();
     }
 
     @GetMapping("/{sku}")
     public Inventory get(@PathVariable String sku) {
 
-        return repository.findById(sku)
+        return inventoryRepository.findById(sku)
                 .orElseThrow(() -> new ResourceNotFoundException("SKU not found: " + sku));
     }
 

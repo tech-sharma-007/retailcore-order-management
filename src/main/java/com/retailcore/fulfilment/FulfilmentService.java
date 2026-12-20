@@ -15,13 +15,13 @@ import com.retailcore.common.ResourceNotFoundException;
 @RequiredArgsConstructor
 public class FulfilmentService {
 
-    private final FulfilmentRepository repository;
+    private final FulfilmentRepository fulfilmentRepository;
     private final OrderRepository orderRepository;
 
     @Transactional
     public void start(Long orderId) {
 
-        if (repository.existsById(orderId)) {
+        if (fulfilmentRepository.existsById(orderId)) {
             return;
         }
 
@@ -35,7 +35,7 @@ public class FulfilmentService {
             channel = FulfilmentChannel.HOME_DELIVERY;
         }
 
-        repository.save(
+        fulfilmentRepository.save(
                 new Fulfilment(
                         orderId,
                         FulfilmentStatus.PROCESSING,
@@ -45,7 +45,7 @@ public class FulfilmentService {
     @Transactional
     public void cancel(Long orderId) {
 
-        repository.findById(orderId)
+        fulfilmentRepository.findById(orderId)
                 .ifPresent(fulfilment -> fulfilment.setStatus(
                         FulfilmentStatus.CANCELLED));
     }
@@ -57,7 +57,7 @@ public class FulfilmentService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Order not found"));
 
-        Fulfilment fulfilment = repository.findById(orderId)
+        Fulfilment fulfilment = fulfilmentRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Fulfilment not found"));
 
@@ -80,7 +80,7 @@ public class FulfilmentService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Order not found"));
 
-        Fulfilment fulfilment = repository.findById(orderId)
+        Fulfilment fulfilment = fulfilmentRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Fulfilment not found"));
 
